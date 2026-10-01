@@ -1,0 +1,2613 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>IdeaVault</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        header {
+            background: #1f2937;
+            color: white;
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        nav button {
+            margin-left: 8px;
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 11px 13px;
+            margin: 8px 0 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            background: white;
+            color: #1f2937;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #2563eb;
+            color: white;
+            margin: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .danger {
+            background: #dc2626;
+        }
+
+        .success {
+            background: #16a34a;
+        }
+
+        .secondary {
+            background: #6b7280;
+        }
+
+        .idea {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .idea h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 20px;
+            color: #1f2937;
+        }
+        .idea:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.10);
+        }
+        .idea p {
+            color: #4b5563;
+            line-height: 1.6;
+        }
+
+
+        .tag,
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 15px;
+            margin-right: 5px;
+            font-size: 13px;
+        }
+
+        .tag {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .idea-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+        .idea-actions button {
+            padding: 9px 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: 0.2s ease;
+        }
+
+        .idea-actions button:hover {
+            transform: translateY(-1px);
+        }
+        .idea .tag,
+        .idea .status {
+            display: inline-block;
+            padding: 5px 10px;
+            margin-right: 6px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .idea .tag {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .idea .status {
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        .auth-box {
+            max-width: 450px;
+            margin: 50px auto;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .empty {
+            color: #777;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .request-card,
+        .comment-card {
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        .comment-card {
+            background: #f9fafb;
+        }
+
+        .comments-section {
+            margin-top: 25px;
+            border-top: 1px solid #ddd;
+            padding-top: 20px;
+        }
+
+        .match-result {
+            background: #eff6ff;
+            border-left: 5px solid #2563eb;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 6px;
+        }
+        /* =========================
+   NAVBAR
+========================= */
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 35px;
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 24px;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .logo-icon {
+            font-size: 27px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links button {
+            border: none;
+            background: transparent;
+            color: #374151;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-links button:hover {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .nav-links .danger {
+            color: #dc2626;
+        }
+
+        .nav-links .danger:hover {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        /* =========================
+   RESPONSIVE DESIGN
+   ========================= */
+
+        @media (max-width: 768px) {
+
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px 20px;
+            }
+
+            .nav-links {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .nav-links button {
+                font-size: 13px;
+                padding: 8px 10px;
+            }
+
+            .container {
+                width: 94%;
+                margin: 20px auto;
+            }
+
+            .section {
+                padding: 18px;
+            }
+
+            .idea {
+                padding: 18px;
+            }
+
+            .idea-actions {
+                flex-direction: column;
+            }
+
+            .idea-actions button {
+                width: 100%;
+                margin: 2px 0;
+            }
+
+            .auth-box {
+                width: 100%;
+                margin: 25px auto;
+            }
+
+            input,
+            textarea,
+            select {
+                font-size: 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+
+            .logo {
+                font-size: 21px;
+            }
+
+            .logo-icon {
+                font-size: 23px;
+            }
+
+            .nav-links {
+                gap: 5px;
+            }
+
+            .nav-links button {
+                font-size: 12px;
+                padding: 7px 8px;
+            }
+
+            .section h2 {
+                font-size: 21px;
+            }
+
+            .section h3 {
+                font-size: 17px;
+            }
+
+            .idea h3 {
+                font-size: 18px;
+            }
+
+            button {
+                font-size: 13px;
+            }
+        }
+    </style>
+
+
+</head>
+
+
+<body>
+
+
+<header class="navbar">
+
+    <div class="logo">
+        <span class="logo-icon">💡</span>
+        <span>IdeaVault</span>
+    </div>
+
+    <nav class="nav-links">
+
+        <button onclick="showSection('homeSection')">
+            🏠 Home
+        </button>
+
+        <button onclick="showSection('dashboardSection')">
+            📊 Dashboard
+        </button>
+
+        <button onclick="showSection('createSection')">
+            ➕ Create Idea
+        </button>
+
+        <button onclick="showSection('matchingSection')">
+            🎯 Skill Match
+        </button>
+
+        <button onclick="logout()" class="danger">
+            🚪 Logout
+        </button>
+
+    </nav>
+
+</header>
+
+<div class="container">
+
+
+    <!-- =========================
+         LOGIN
+    ========================== -->
+
+    <section id="loginSection"
+             class="section auth-box">
+
+        <h2>🔐 Login</h2>
+
+        <input
+                type="email"
+                id="loginEmail"
+                placeholder="Email">
+
+        <input
+                type="password"
+                id="loginPassword"
+                placeholder="Password">
+
+        <button onclick="loginUser()">
+            Login
+        </button>
+
+        <p>
+
+            Don't have an account?
+
+            <button onclick="showSection('registerSection')">
+                Register
+            </button>
+
+        </p>
+
+    </section>
+
+
+    <!-- =========================
+         REGISTER
+    ========================== -->
+
+    <section id="registerSection"
+             class="section auth-box hidden">
+
+        <h2>📝 Register</h2>
+
+        <input
+                type="text"
+                id="registerName"
+                placeholder="Name">
+
+        <input
+                type="email"
+                id="registerEmail"
+                placeholder="Email">
+
+        <input
+                type="password"
+                id="registerPassword"
+                placeholder="Password">
+
+        <input
+                type="text"
+                id="registerSkills"
+                placeholder="Skills e.g. Java, Python, React">
+
+        <button onclick="registerUser()">
+            Register
+        </button>
+
+        <p>
+
+            Already have an account?
+
+            <button onclick="showSection('loginSection')">
+                Login
+            </button>
+
+        </p>
+
+    </section>
+
+
+    <!-- =========================
+         HOME
+    ========================== -->
+
+    <section id="homeSection"
+             class="section hidden">
+
+        <h2>🔎 Discover Project Ideas</h2>
+
+        <input
+                type="text"
+                id="searchInput"
+                placeholder="Search project ideas..."
+                onkeyup="searchIdeas()">
+
+        <div id="ideasList"></div>
+
+    </section>
+
+
+    <!-- =========================
+         DASHBOARD
+    ========================== -->
+
+    <section id="dashboardSection"
+             class="section hidden">
+
+        <h2>📊 Dashboard</h2>
+
+        <div id="loggedInUser"></div>
+
+        <hr>
+
+
+        <!-- MY PROJECTS -->
+
+        <h3>🚀 My Projects</h3>
+
+        <div id="myProjects"></div>
+
+
+        <hr>
+
+
+        <!-- SAVED PROJECTS -->
+
+        <h3>🔖 My Saved Projects</h3>
+
+        <div id="mySavedProjects"></div>
+
+
+        <hr>
+
+
+        <!-- JOIN REQUESTS -->
+
+        <h3>📨 My Join Requests</h3>
+
+        <div id="myJoinRequests"></div>
+
+    </section>
+
+
+    <!-- =========================
+         CREATE IDEA
+    ========================== -->
+
+    <section id="createSection"
+             class="section hidden">
+
+        <h2>💡 Create Project Idea</h2>
+
+        <input
+                type="text"
+                id="ideaTitle"
+                placeholder="Project Title">
+
+        <textarea
+                id="ideaDescription"
+                placeholder="Project Description"
+                rows="5"></textarea>
+
+        <input
+                type="text"
+                id="ideaDomain"
+                placeholder="Domain e.g. AI, Web, IoT">
+
+        <input
+                type="text"
+                id="ideaSkills"
+                placeholder="Required Skills e.g. Java, Python, MySQL">
+
+        <select id="ideaStatus">
+
+            <option value="OPEN">
+                OPEN
+            </option>
+
+            <option value="IN_PROGRESS">
+                IN PROGRESS
+            </option>
+
+            <option value="COMPLETED">
+                COMPLETED
+            </option>
+
+        </select>
+
+        <button onclick="createIdea()">
+            Create Idea
+        </button>
+
+    </section>
+
+
+    <!-- =========================
+         IDEA DETAILS
+    ========================== -->
+
+    <section id="detailsSection"
+             class="section hidden">
+
+        <button
+                class="secondary"
+                onclick="backToIdeas()">
+
+            ← Back
+
+        </button>
+
+        <div id="ideaDetails"></div>
+
+    </section>
+
+
+    <!-- =========================
+         SKILL MATCHING
+    ========================== -->
+
+    <section id="matchingSection"
+             class="section hidden">
+
+        <h2>🤝 Skill Matching</h2>
+
+        <label>
+            Your Skills
+        </label>
+
+        <input
+                type="text"
+                id="studentSkills"
+                placeholder="Java, Python, Spring Boot">
+
+        <label>
+            Required Skills
+        </label>
+
+        <input
+                type="text"
+                id="requiredSkills"
+                placeholder="Java, Spring Boot, MySQL">
+
+        <button onclick="checkSkillMatch()">
+            Find Match
+        </button>
+
+        <div id="matchResult"></div>
+
+    </section>
+
+
+</div>
+
+
+<script>
+
+
+    /* =========================
+       SECTION NAVIGATION
+    ========================= */
+
+    function showSection(sectionId) {
+
+        const sections = [
+            "loginSection",
+            "registerSection",
+            "homeSection",
+            "dashboardSection",
+            "createSection",
+            "detailsSection",
+            "matchingSection"
+        ];
+
+
+        sections.forEach(id => {
+
+            const section =
+                document.getElementById(id);
+
+            if (section) {
+                section.classList.add("hidden");
+            }
+
+        });
+
+
+        const selected =
+            document.getElementById(sectionId);
+
+
+        if (selected) {
+
+            selected.classList.remove("hidden");
+
+        }
+
+
+        /* Load dashboard data */
+
+        if (sectionId === "dashboardSection") {
+
+            showLoggedInUser();
+
+            loadMyProjects();
+
+            loadMyJoinRequests();
+
+            loadMySavedProjects();
+
+        }
+
+    }
+
+
+    /* =========================
+       REGISTER
+    ========================= */
+
+    async function registerUser() {
+
+        const name = document.getElementById("registerName").value;
+        const email = document.getElementById("registerEmail").value;
+        const password = document.getElementById("registerPassword").value;
+        const skills = document.getElementById("registerSkills").value;
+
+        const user = {
+            name: name,
+            email: email,
+            password: password,
+            skills: skills
+        };
+
+        try {
+
+            const response = await fetch("/api/users/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(user)
+            });
+
+            if (!response.ok) {
+
+                const errors = await response.json();
+
+                let errorMessage = "Registration failed:\n";
+
+                Object.values(errors).forEach(message => {
+                    errorMessage += `• ${message}\n`;
+                });
+
+                alert(errorMessage);
+
+                return;
+            }
+
+            const registeredUser = await response.json();
+
+            alert("Registration successful! Please login.");
+
+            document.getElementById("registerName").value = "";
+            document.getElementById("registerEmail").value = "";
+            document.getElementById("registerPassword").value = "";
+            document.getElementById("registerSkills").value = "";
+
+            showSection("loginSection");
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert("Something went wrong. Please try again.");
+        }
+    }
+
+
+    /* =========================
+       LOGIN
+    ========================= */
+
+    async function loginUser() {
+
+        const email =
+            document.getElementById("loginEmail").value;
+
+        const password =
+            document.getElementById("loginPassword").value;
+
+
+        if (!email || !password) {
+
+            alert("Please enter email and password.");
+
+            return;
+
+        }
+
+
+        try {
+
+            const response =
+                await fetch("/api/users/login", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        email: email,
+                        password: password
+
+                    })
+
+                });
+
+
+            if (!response.ok) {
+
+                const error =
+                    await response.text();
+
+                alert(error);
+
+                return;
+
+            }
+
+
+            const user =
+                await response.json();
+
+
+            localStorage.setItem(
+                "loggedInUser",
+                JSON.stringify(user)
+            );
+
+
+            alert("Login successful!");
+
+
+            showLoggedInUser();
+
+            loadIdeas();
+
+            showSection("homeSection");
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert("Login failed.");
+
+        }
+
+    }
+
+
+    /* =========================
+       SHOW LOGGED USER
+    ========================= */
+
+    function showLoggedInUser() {
+
+        const user =
+            JSON.parse(
+                localStorage.getItem("loggedInUser")
+            );
+
+
+        const element =
+            document.getElementById("loggedInUser");
+
+
+        if (!user) {
+
+            if (element) {
+                element.innerHTML = "";
+            }
+
+            return;
+
+        }
+
+
+        if (element) {
+
+            element.innerHTML = `
+
+            <h3>
+                👋 Welcome, ${user.name}
+            </h3>
+
+            <p>
+                <b>Email:</b>
+                ${user.email}
+            </p>
+
+            <p>
+                <b>Skills:</b>
+                ${user.skills || "Not specified"}
+            </p>
+
+        `;
+
+        }
+
+    }
+
+
+    /* =========================
+       LOGOUT
+    ========================= */
+
+    function logout() {
+
+        localStorage.removeItem("loggedInUser");
+
+        alert("Logged out successfully.");
+
+        showSection("loginSection");
+
+    }
+
+
+    /* =========================
+       CHECK LOGIN
+    ========================= */
+
+    function checkLogin() {
+
+        const user =
+            localStorage.getItem("loggedInUser");
+
+
+        if (user) {
+
+            showLoggedInUser();
+
+            showSection("homeSection");
+
+        } else {
+
+            showSection("loginSection");
+
+        }
+
+    }
+
+
+    /* =========================
+       CREATE IDEA
+    ========================= */
+
+    async function createIdea() {
+
+        const user =
+            JSON.parse(
+                localStorage.getItem("loggedInUser")
+            );
+
+
+        if (!user) {
+
+            alert("Please login first.");
+
+            return;
+
+        }
+
+
+        const title =
+            document.getElementById("ideaTitle").value;
+
+        const description =
+            document.getElementById("ideaDescription").value;
+
+        const domain =
+            document.getElementById("ideaDomain").value;
+
+        const requiredSkills =
+            document.getElementById("ideaSkills").value;
+
+        const status =
+            document.getElementById("ideaStatus").value;
+
+
+        if (!title || !description) {
+
+            alert("Please enter title and description.");
+
+            return;
+
+        }
+
+
+        try {
+
+            const response =
+                await fetch("/api/ideas", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        title: title,
+                        description: description,
+                        domain: domain,
+                        requiredSkills: requiredSkills,
+                        status: status,
+                        createdBy: user.id
+
+                    })
+
+                });
+
+
+            if (!response.ok) {
+
+                alert("Failed to create project idea.");
+
+                return;
+
+            }
+
+
+            await response.json();
+
+
+            alert("Project idea created successfully!");
+
+
+            document.getElementById("ideaTitle").value = "";
+            document.getElementById("ideaDescription").value = "";
+            document.getElementById("ideaDomain").value = "";
+            document.getElementById("ideaSkills").value = "";
+
+
+            loadIdeas();
+
+            loadMyProjects();
+
+            showSection("homeSection");
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert("Something went wrong.");
+
+        }
+
+    }
+
+
+    /* =========================
+       LOAD ALL IDEAS
+    ========================= */
+
+    async function loadIdeas() {
+
+        try {
+
+            const response =
+                await fetch("/api/ideas");
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Failed to load ideas"
+                );
+
+            }
+
+
+            const ideas =
+                await response.json();
+
+
+            displayIdeas(ideas);
+
+
+        } catch (error) {
+
+            console.error(error);
+
+
+            const container =
+                document.getElementById("ideasList");
+
+
+            if (container) {
+
+                container.innerHTML =
+                    "<p class='empty'>Unable to load project ideas.</p>";
+
+            }
+
+        }
+
+    }
+
+
+    /* =========================
+       DISPLAY IDEAS
+    ========================= */
+
+    function displayIdeas(ideas) {
+
+        const container =
+            document.getElementById("ideasList");
+
+
+        container.innerHTML = "";
+
+
+        if (ideas.length === 0) {
+
+            container.innerHTML =
+                "<p class='empty'>No project ideas found.</p>";
+
+            return;
+
+        }
+
+
+        ideas.forEach(idea => {
+
+            container.innerHTML += `
+
+        <div class="idea">
+
+            <h3>
+                💡 ${idea.title}
+            </h3>
+
+            <p>
+                ${idea.description}
+            </p>
+
+            <p>
+
+                <span class="tag">
+                    ${idea.domain || "General"}
+                </span>
+
+                <span class="status">
+                    ${idea.status || "OPEN"}
+                </span>
+
+            </p>
+
+            <p>
+
+                <b>Required Skills:</b>
+
+                ${idea.requiredSkills || "Not specified"}
+
+            </p>
+
+
+            <div class="idea-actions">
+
+                <button
+                    onclick="viewIdea(${idea.id})">
+
+                    👀 View Details
+
+                </button>
+
+
+                <button
+                    onclick="toggleLike(${idea.id})">
+
+                    ❤️ Like
+
+                </button>
+
+
+                <button
+                    onclick="toggleSave(${idea.id})">
+
+                    🔖 Save
+
+                </button>
+
+            </div>
+
+        </div>
+
+        `;
+
+        });
+
+    }
+
+
+    /* =========================
+       LIKE
+    ========================= */
+
+    async function toggleLike(ideaId) {
+
+        const user =
+            JSON.parse(
+                localStorage.getItem("loggedInUser")
+            );
+
+
+        if (!user) {
+
+            alert("Please login first.");
+
+            return;
+
+        }
+
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/interactions/like?ideaId=${ideaId}&userId=${user.id}`,
+                    {
+                        method: "PUT"
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Failed to update like"
+                );
+
+            }
+
+
+            const interaction =
+                await response.json();
+
+
+            alert(
+
+                interaction.liked
+
+                    ? "❤️ Project liked!"
+
+                    : "💔 Like removed!"
+
+            );
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert("Could not update like.");
+
+        }
+
+    }
+
+
+    /* =========================
+       SAVE
+    ========================= */
+
+    async function toggleSave(ideaId) {
+
+        const user =
+            JSON.parse(
+                localStorage.getItem("loggedInUser")
+            );
+
+
+        if (!user) {
+
+            alert("Please login first.");
+
+            return;
+
+        }
+
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/interactions/save?ideaId=${ideaId}&userId=${user.id}`,
+                    {
+                        method: "PUT"
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Failed to update save"
+                );
+
+            }
+
+
+            const interaction =
+                await response.json();
+
+
+            alert(
+
+                interaction.saved
+
+                    ? "🔖 Project saved!"
+
+                    : "🔓 Project removed from saved!"
+
+            );
+
+
+            /* Refresh saved projects if dashboard is open */
+
+            loadMySavedProjects();
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert("Could not update save.");
+
+        }
+
+    }
+
+
+    /* =========================
+       LOAD MY PROJECTS
+    ========================= */
+    async function loadMyProjects() {
+        const user = JSON.parse(localStorage.getItem("loggedInUser"));
+
+        if (!user) {
+            return;
+        }
+
+        const container = document.getElementById("myProjects");
+
+        if (!container) {
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `/api/ideas/user/${user.id}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Failed to load projects");
+            }
+
+            const projects = await response.json();
+
+            if (projects.length === 0) {
+                container.innerHTML =
+                    "<p class='empty'>You haven't created any projects yet.</p>";
+                return;
+            }
+
+            container.innerHTML = "";
+
+            projects.forEach(idea => {
+
+                container.innerHTML += `
+                <div class="idea">
+
+                    <h3>💡 ${idea.title}</h3>
+
+                    <p>${idea.description}</p>
+
+                    <p>
+                        <span class="tag">
+                            ${idea.domain || "General"}
+                        </span>
+                    </p>
+
+                    <p>
+                        <b>Required Skills:</b>
+                        ${idea.requiredSkills || "Not specified"}
+                    </p>
+
+                    <p>
+                        <b>Current Status:</b>
+                        ${idea.status || "OPEN"}
+                    </p>
+
+                    <label>
+                        <b>Change Status:</b>
+                    </label>
+
+                    <select
+                        onchange="updateProjectStatus(${idea.id}, this.value)"
+                    >
+                        <option value="OPEN"
+                            ${idea.status === "OPEN" ? "selected" : ""}>
+                            OPEN
+                        </option>
+
+                        <option value="IN_PROGRESS"
+                            ${idea.status === "IN_PROGRESS" ? "selected" : ""}>
+                            IN PROGRESS
+                        </option>
+
+                        <option value="COMPLETED"
+                            ${idea.status === "COMPLETED" ? "selected" : ""}>
+                            COMPLETED
+                        </option>
+                    </select>
+
+                    <br><br>
+
+                    <button onclick="viewIdea(${idea.id})">
+                        👀 View Project
+                    </button>
+
+                </div>
+            `;
+            });
+
+        } catch (error) {
+            console.error(error);
+
+            container.innerHTML =
+                "<p class='empty'>Unable to load your projects.</p>";
+        }
+    }
+
+
+    /* =========================
+       LOAD SAVED PROJECTS
+    ========================= */
+
+    async function loadMySavedProjects() {
+
+        const user =
+            JSON.parse(
+                localStorage.getItem("loggedInUser")
+            );
+
+
+        if (!user) {
+            return;
+        }
+
+
+        const container =
+            document.getElementById("mySavedProjects");
+
+
+        if (!container) {
+            return;
+        }
+
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/interactions/saved/${user.id}`
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Failed to load saved projects"
+                );
+
+            }
+
+
+            const interactions =
+                await response.json();
+
+
+            if (interactions.length === 0) {
+
+                container.innerHTML =
+                    "<p class='empty'>You haven't saved any projects yet.</p>";
+
+                return;
+
+            }
+
+
+            container.innerHTML = "";
+
+
+            for (const interaction of interactions) {
+
+                const ideaResponse =
+                    await fetch(
+                        `/api/ideas/${interaction.ideaId}`
+                    );
+
+
+                if (!ideaResponse.ok) {
+                    continue;
+                }
+
+
+                const idea =
+                    await ideaResponse.json();
+
+
+                container.innerHTML += `
+
+                <div class="idea">
+
+                    <h3>
+                        💡 ${idea.title}
+                    </h3>
+
+                    <p>
+                        ${idea.description}
+                    </p>
+
+                    <p>
+
+                        <span class="tag">
+                            ${idea.domain || "General"}
+                        </span>
+
+                        <span class="status">
+                            ${idea.status || "OPEN"}
+                        </span>
+
+                    </p>
+
+                    <p>
+
+                        <b>Required Skills:</b>
+
+                        ${idea.requiredSkills || "Not specified"}
+
+                    </p>
+
+
+                    <button
+                        onclick="viewIdea(${idea.id})">
+
+                        👀 View Project
+
+                    </button>
+
+
+                    <button
+                        onclick="toggleSave(${idea.id})">
+
+                        🔖 Remove Save
+
+                    </button>
+
+                </div>
+
+            `;
+
+            }
+
+
+        } catch (error) {
+
+            console.error(error);
+
+
+            container.innerHTML =
+                "<p class='empty'>Unable to load saved projects.</p>";
+
+        }
+
+    }
+    async function updateProjectStatus(ideaId, status) {
+
+        try {
+            const response = await fetch(
+                `/api/ideas/${ideaId}/status?status=${status}`,
+                {
+                    method: "PUT"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Failed to update project status");
+            }
+
+            const updatedIdea = await response.json();
+
+            alert(
+                `Project status changed to ${updatedIdea.status}`
+            );
+
+            // Refresh My Projects
+            loadMyProjects();
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert("Could not update project status.");
+        }
+    }
+
+    /* =========================
+       LOAD MY JOIN REQUESTS
+    ========================= */
+
+    async function loadMyJoinRequests() {
+
+        const user =
+            JSON.parse(
+                localStorage.getItem("loggedInUser")
+            );
+
+
+        if (!user) {
+            return;
+        }
+
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/join-requests/user?email=${encodeURIComponent(user.email)}`
+                );
+
+
+            const requests =
+                await response.json();
+
+
+            const container =
+                document.getElementById("myJoinRequests");
+
+
+            if (requests.length === 0) {
+
+                container.innerHTML =
+                    "<p class='empty'>No join requests yet.</p>";
+
+                return;
+
+            }
+
+
+            container.innerHTML = "";
+
+
+            requests.forEach(request => {
+
+                container.innerHTML += `
+
+                <div class="request-card">
+
+                    <p>
+
+                        <b>Project ID:</b>
+
+                        ${request.ideaId}
+
+                    </p>
+
+                    <p>
+
+                        <b>Message:</b>
+
+                        ${request.message || "No message"}
+
+                    </p>
+
+                    <p>
+
+                        <b>Status:</b>
+
+                        ${request.status}
+
+                    </p>
+
+                </div>
+
+            `;
+
+            });
+
+
+        } catch (error) {
+
+            console.error(error);
+
+        }
+
+    }
+
+
+    /* =========================
+       SEARCH
+    ========================= */
+
+    async function searchIdeas() {
+
+        const title =
+            document.getElementById("searchInput")
+                .value
+                .trim();
+
+
+        if (title === "") {
+
+            loadIdeas();
+
+            return;
+
+        }
+
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/ideas/search?title=${encodeURIComponent(title)}`
+                );
+
+
+            const ideas =
+                await response.json();
+
+
+            displayIdeas(ideas);
+
+
+        } catch (error) {
+
+            console.error(error);
+
+        }
+
+    }
+
+
+    /* =========================
+       VIEW IDEA
+    ========================= */
+
+    async function viewIdea(id) {
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/ideas/${id}`
+                );
+
+
+            if (!response.ok) {
+
+                alert("Project not found.");
+
+                return;
+
+            }
+
+
+            const idea =
+                await response.json();
+
+
+            const container =
+                document.getElementById("ideaDetails");
+
+
+            container.innerHTML = `
+
+            <h2>
+                💡 ${idea.title}
+            </h2>
+
+            <p>
+                ${idea.description}
+            </p>
+
+            <p>
+
+                <b>Domain:</b>
+
+                ${idea.domain || "General"}
+
+            </p>
+
+            <p>
+
+                <b>Required Skills:</b>
+
+                ${idea.requiredSkills || "Not specified"}
+
+            </p>
+
+            <p>
+
+                <b>Status:</b>
+
+                ${idea.status || "OPEN"}
+
+            </p>
+
+
+            <div>
+
+                <button
+                    onclick="showJoinForm(${idea.id})">
+
+                    🤝 Request to Join
+
+                </button>
+
+
+                <button
+                    onclick="loadJoinRequests(${idea.id})">
+
+                    📨 View Join Requests
+
+                </button>
+
+            </div>
+
+
+            <div id="joinForm"
+                 class="hidden">
+
+                <h3>
+                    🤝 Join Project
+                </h3>
+
+                <textarea
+                    id="joinMessage"
+                    placeholder="Why do you want to join?"
+                    rows="4"></textarea>
+
+
+                <button
+                    onclick="sendJoinRequest(${idea.id})">
+
+                    Send Request
+
+                </button>
+
+            </div>
+
+
+            <div id="joinRequests"></div>
+
+
+            <div class="comments-section">
+
+                <h3>
+                    💬 Comments
+                </h3>
+
+
+                <div id="commentsList">
+                    Loading comments...
+                </div>
+
+
+                <textarea
+                    id="commentContent"
+                    placeholder="Write your comment..."
+                    rows="4">
+                </textarea>
+
+
+                <button
+                    onclick="addComment(${idea.id})">
+
+                    💬 Post Comment
+
+                </button>
+
+            </div>
+
+        `;
+
+
+            showSection("detailsSection");
+
+
+            loadComments(idea.id);
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert("Unable to load project.");
+
+        }
+
+    }
+
+
+    /* =========================
+       BACK TO IDEAS
+    ========================= */
+
+    function backToIdeas() {
+
+        loadIdeas();
+
+        showSection("homeSection");
+
+    }
+
+
+    /* =========================
+       SHOW JOIN FORM
+    ========================= */
+
+    function showJoinForm(ideaId) {
+
+        const form =
+            document.getElementById("joinForm");
+
+
+        if (form) {
+
+            form.classList.remove("hidden");
+
+        }
+
+    }
+
+
+    /* =========================
+       SEND JOIN REQUEST
+    ========================= */
+
+    async function sendJoinRequest(ideaId) {
+
+        const user =
+            JSON.parse(
+                localStorage.getItem("loggedInUser")
+            );
+
+
+        if (!user) {
+
+            alert("Please login first.");
+
+            return;
+
+        }
+
+
+        const message =
+            document.getElementById("joinMessage").value;
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "/api/join-requests",
+                    {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+
+                            ideaId: ideaId,
+
+                            studentName: user.name,
+
+                            studentEmail: user.email,
+
+                            message: message
+
+                        })
+
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                alert("Failed to send join request.");
+
+                return;
+
+            }
+
+
+            await response.json();
+
+
+            alert(
+                "Join request sent successfully!"
+            );
+
+
+            document.getElementById(
+                "joinMessage"
+            ).value = "";
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert("Something went wrong.");
+
+        }
+
+    }
+
+
+    /* =========================
+       LOAD JOIN REQUESTS
+    ========================= */
+
+    async function loadJoinRequests(ideaId) {
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/join-requests/idea/${ideaId}`
+                );
+
+
+            const requests =
+                await response.json();
+
+
+            const container =
+                document.getElementById("joinRequests");
+
+
+            if (requests.length === 0) {
+
+                container.innerHTML =
+                    "<p class='empty'>No join requests.</p>";
+
+                return;
+
+            }
+
+
+            container.innerHTML =
+                "<h3>📨 Join Requests</h3>";
+
+
+            requests.forEach(request => {
+
+                container.innerHTML += `
+
+                <div class="request-card">
+
+                    <p>
+
+                        <b>Name:</b>
+
+                        ${request.studentName}
+
+                    </p>
+
+                    <p>
+
+                        <b>Email:</b>
+
+                        ${request.studentEmail}
+
+                    </p>
+
+                    <p>
+
+                        <b>Message:</b>
+
+                        ${request.message || "No message"}
+
+                    </p>
+
+                    <p>
+
+                        <b>Status:</b>
+
+                        ${request.status}
+
+                    </p>
+
+
+                    ${
+                    request.status === "PENDING"
+
+                        ?
+
+                        `
+
+                        <button
+                            class="success"
+                            onclick="acceptRequest(${request.id})">
+
+                            ✅ Accept
+
+                        </button>
+
+
+                        <button
+                            class="danger"
+                            onclick="rejectRequest(${request.id})">
+
+                            ❌ Reject
+
+                        </button>
+
+                        `
+
+                        :
+
+                        ""
+
+                }
+
+                </div>
+
+            `;
+
+            });
+
+
+        } catch (error) {
+
+            console.error(error);
+
+        }
+
+    }
+
+
+    /* =========================
+       ACCEPT REQUEST
+    ========================= */
+
+    async function acceptRequest(id) {
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/join-requests/${id}/accept`,
+                    {
+                        method: "PUT"
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                alert("Failed to accept request.");
+
+                return;
+
+            }
+
+
+            alert(
+                "Join request accepted!"
+            );
+
+
+        } catch (error) {
+
+            console.error(error);
+
+        }
+
+    }
+
+
+    /* =========================
+       REJECT REQUEST
+    ========================= */
+
+    async function rejectRequest(id) {
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/join-requests/${id}/reject`,
+                    {
+                        method: "PUT"
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                alert("Failed to reject request.");
+
+                return;
+
+            }
+
+
+            alert(
+                "Join request rejected!"
+            );
+
+
+        } catch (error) {
+
+            console.error(error);
+
+        }
+
+    }
+
+
+    /* =========================
+       SKILL MATCHING
+    ========================= */
+
+    async function checkSkillMatch() {
+
+        const studentSkills =
+            document.getElementById(
+                "studentSkills"
+            ).value;
+
+
+        const requiredSkills =
+            document.getElementById(
+                "requiredSkills"
+            ).value;
+
+
+        if (!studentSkills || !requiredSkills) {
+
+            alert(
+                "Please enter both skill fields."
+            );
+
+            return;
+
+        }
+
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/matching?studentSkills=${encodeURIComponent(studentSkills)}&requiredSkills=${encodeURIComponent(requiredSkills)}`
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Matching failed"
+                );
+
+            }
+
+
+            const result =
+                await response.json();
+
+
+            const container =
+                document.getElementById(
+                    "matchResult"
+                );
+
+
+            container.innerHTML = `
+
+            <div class="match-result">
+
+                <h3>
+                    🎯 Match Result
+                </h3>
+
+
+                <p>
+
+                    <b>Matching Skills:</b>
+
+                    ${
+                result.matchingSkills.length > 0
+
+                    ? result.matchingSkills.join(", ")
+
+                    : "No matching skills"
+
+            }
+
+                </p>
+
+
+                <p>
+
+                    <b>Match Percentage:</b>
+
+                    ${result.matchPercentage.toFixed(2)}%
+
+                </p>
+
+            </div>
+
+        `;
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert(
+                "Unable to calculate skill match."
+            );
+
+        }
+
+    }
+
+
+    /* =========================
+       LOAD COMMENTS
+    ========================= */
+
+    async function loadComments(ideaId) {
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/comments/idea/${ideaId}`
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Failed to load comments"
+                );
+
+            }
+
+
+            const comments =
+                await response.json();
+
+
+            const container =
+                document.getElementById(
+                    "commentsList"
+                );
+
+
+            if (!container) {
+                return;
+            }
+
+
+            if (comments.length === 0) {
+
+                container.innerHTML =
+                    "<p class='empty'>No comments yet.</p>";
+
+                return;
+
+            }
+
+
+            container.innerHTML = "";
+
+
+            comments.forEach(comment => {
+
+                container.innerHTML += `
+
+                <div class="comment-card">
+
+                    <p>
+
+                        <b>
+                            ${comment.studentName}
+                        </b>
+
+                    </p>
+
+
+                    <p>
+                        ${comment.content}
+                    </p>
+
+                </div>
+
+            `;
+
+            });
+
+
+        } catch (error) {
+
+            console.error(error);
+
+
+            const container =
+                document.getElementById(
+                    "commentsList"
+                );
+
+
+            if (container) {
+
+                container.innerHTML =
+                    "<p>Unable to load comments.</p>";
+
+            }
+
+        }
+
+    }
+
+
+    /* =========================
+       ADD COMMENT
+    ========================= */
+
+    async function addComment(ideaId) {
+
+        const user =
+            JSON.parse(
+                localStorage.getItem("loggedInUser")
+            );
+
+
+        if (!user) {
+
+            alert("Please login first.");
+
+            return;
+
+        }
+
+
+        const content =
+            document.getElementById(
+                "commentContent"
+            ).value.trim();
+
+
+        if (!content) {
+
+            alert("Please write a comment.");
+
+            return;
+
+        }
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "/api/comments",
+                    {
+
+                        method: "POST",
+
+                        headers: {
+
+                            "Content-Type":
+                                "application/json"
+
+                        },
+
+                        body: JSON.stringify({
+
+                            ideaId: ideaId,
+
+                            studentName: user.name,
+
+                            studentEmail: user.email,
+
+                            content: content
+
+                        })
+
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Failed to add comment"
+                );
+
+            }
+
+
+            await response.json();
+
+
+            document.getElementById(
+                "commentContent"
+            ).value = "";
+
+
+            alert(
+                "Comment added successfully!"
+            );
+
+
+            loadComments(ideaId);
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert(
+                "Unable to add comment."
+            );
+
+        }
+
+    }
+
+
+    /* =========================
+       START APPLICATION
+    ========================= */
+
+    checkLogin();
+
+    loadIdeas();
+
+</script>
+
+</body>
+
+</html>
+
