@@ -864,10 +864,13 @@
 
             if (!response.ok) {
 
-                const error =
-                    await response.text();
+                const errors =
+                    await response.json().catch(() => ({}));
 
-                alert(error);
+                alert(
+                    Object.values(errors).join("\n") ||
+                    "Login failed."
+                );
 
                 return;
 

@@ -1,5 +1,6 @@
 package com.ideavault.ideavault.service;
 
+import com.ideavault.ideavault.exception.ResourceNotFoundException;
 import com.ideavault.ideavault.model.ProjectIdea;
 import com.ideavault.ideavault.repository.ProjectIdeaRepository;
 import org.springframework.stereotype.Service;
@@ -52,7 +53,7 @@ public class IdeaService {
                 projectIdeaRepository
                         .findById(ideaId)
                         .orElseThrow(() ->
-                                new RuntimeException(
+                                new ResourceNotFoundException(
                                         "Project idea not found"
                                 ));
 

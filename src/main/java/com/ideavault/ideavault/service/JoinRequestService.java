@@ -1,5 +1,6 @@
 package com.ideavault.ideavault.service;
 
+import com.ideavault.ideavault.exception.ResourceNotFoundException;
 import com.ideavault.ideavault.model.JoinRequest;
 import com.ideavault.ideavault.repository.JoinRequestRepository;
 import org.springframework.stereotype.Service;
@@ -38,7 +39,7 @@ public class JoinRequestService {
     public JoinRequest acceptRequest(Long id) {
 
         JoinRequest request = joinRequestRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Join request not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Join request not found"));
 
         request.setStatus("ACCEPTED");
 
@@ -49,7 +50,7 @@ public class JoinRequestService {
     public JoinRequest rejectRequest(Long id) {
 
         JoinRequest request = joinRequestRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Join request not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Join request not found"));
 
         request.setStatus("REJECTED");
 
