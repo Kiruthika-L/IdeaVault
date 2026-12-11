@@ -1,5 +1,6 @@
 package com.ideavault.ideavault.controller;
 
+import com.ideavault.ideavault.dto.LoginRequest;
 import com.ideavault.ideavault.model.User;
 import com.ideavault.ideavault.service.UserService;
 import jakarta.validation.Valid;
@@ -21,10 +22,10 @@ public class UserController {
     }
 
     @PostMapping("/login")
-    public User loginUser(@RequestBody User user) {
+    public User loginUser(@Valid @RequestBody LoginRequest request) {
         return userService.loginUser(
-                user.getEmail(),
-                user.getPassword()
+                request.email(),
+                request.password()
         );
     }
 }

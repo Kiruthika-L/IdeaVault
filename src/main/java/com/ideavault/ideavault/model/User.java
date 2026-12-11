@@ -1,5 +1,6 @@
 package com.ideavault.ideavault.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -22,6 +23,9 @@ public class User {
     @Email(message = "Enter a valid email")
     private String email;
 
+    // Accepted in request bodies but never serialized back to clients,
+    // so the BCrypt hash is not exposed by register/login responses.
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @NotBlank(message = "Password is required")
     @Size(min = 6, message = "Password must be at least 6 characters")
     private String password;
