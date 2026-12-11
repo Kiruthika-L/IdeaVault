@@ -351,59 +351,117 @@ The application also includes a global exception handler to return meaningful va
 
 ## 🖥️ How to Run
 
+### Prerequisites
+
+| Tool | Version | Notes |
+|------|---------|-------|
+| JDK | 21 | Required by the Gradle toolchain in `build.gradle` |
+| MySQL | 8.x | Must be running on `localhost:3306` |
+| Git | any recent version | |
+
+Gradle does not need to be installed separately: the project ships with the Gradle wrapper (`gradlew` / `gradlew.bat`), which downloads the correct Gradle version on first use.
+
+Check your Java version:
+
+```bash
+java -version
+```
+
 ### 1. Clone the repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/Kiruthika-L/IdeaVault.git
+cd IdeaVault
 ```
 
-### 2. Open the project
+### 2. Create the MySQL database
 
-Open the project in IntelliJ IDEA.
-
-### 3. Configure MySQL
-
-Create the database:
+Log in to MySQL (for example with `mysql -u root -p` or MySQL Workbench) and run:
 
 ```sql
 CREATE DATABASE ideavault;
 ```
 
-### 4. Configure application properties
+The tables are created automatically on first start-up (`spring.jpa.hibernate.ddl-auto=update`).
 
-Open:
+### 3. Provide the database password
 
-```text
-src/main/resources/application.properties
-```
-
-Update the MySQL configuration:
+`src/main/resources/application.properties` connects to `jdbc:mysql://localhost:3306/ideavault` as user `root` and reads the password from the **`DB_PASSWORD` environment variable**:
 
 ```properties
-spring.application.name=ideavault
-
-spring.datasource.url=jdbc:mysql://localhost:3306/ideavault
-spring.datasource.username=root
-spring.datasource.password=YOUR_MYSQL_PASSWORD
-
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.format_sql=true
+spring.datasource.password=${DB_PASSWORD}
 ```
 
-### 5. Run the application
+You do not need to (and should not) write your password into this file. Set the variable in the terminal you will start the application from:
 
-On Windows:
+Linux / macOS (bash, zsh):
+
+```bash
+export DB_PASSWORD='your_mysql_password'
+```
+
+Windows PowerShell:
+
+```powershell
+$env:DB_PASSWORD = "your_mysql_password"
+```
+
+Windows Command Prompt:
 
 ```cmd
-gradlew bootRun
+set DB_PASSWORD=your_mysql_password
 ```
 
-The application runs at:
+In IntelliJ IDEA, add `DB_PASSWORD=your_mysql_password` under **Run → Edit Configurations… → Environment variables** for the `IdeavaultApplication` run configuration.
+
+If `DB_PASSWORD` is not set, Spring does not substitute a value, so MySQL rejects the connection and the application fails to start with an `Access denied for user 'root'@'localhost'` error.
+
+### 4. Run the application
+
+Linux / macOS:
+
+```bash
+./gradlew bootRun
+```
+
+Windows:
+
+```cmd
+gradlew.bat bootRun
+```
+
+Alternatively, open the project in IntelliJ IDEA and run `IdeavaultApplication`.
+
+Once started, open:
 
 ```text
 http://localhost:8080/
 ```
+
+You can confirm the API is responding with:
+
+```bash
+curl http://localhost:8080/api/ideas/hello
+```
+
+### 5. Build a runnable JAR (optional)
+
+```bash
+./gradlew bootJar
+java -jar build/libs/ideavault-0.0.1-SNAPSHOT.jar
+```
+
+`DB_PASSWORD` must also be set when running the JAR.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---------|-----|
+| `./gradlew: Permission denied` (Linux / macOS) | Run `chmod +x gradlew` once |
+| `Access denied for user 'root'@'localhost'` | Make sure `DB_PASSWORD` is set (step 3) in the same terminal or run configuration, and that it matches your MySQL root password |
+| `Communications link failure` | Make sure MySQL is running on port 3306 |
+| `Unknown database 'ideavault'` | Create the database (step 2) |
+| Toolchain error mentioning Java 21 | Install JDK 21 and make sure `JAVA_HOME` points to it |
 
 ---
 
@@ -467,6 +525,17 @@ The application was manually tested for:
 * Project status updates
 * MySQL data persistence
 * Responsive UI
+
+### Running the automated tests
+
+```bash
+./gradlew test        # Linux / macOS
+gradlew.bat test      # Windows
+```
+
+The existing `IdeavaultApplicationTests.contextLoads` test starts the full Spring context, so it needs the same setup as running the application: MySQL running on `localhost:3306`, the `ideavault` database created, and `DB_PASSWORD` set. Without them the test fails with `Communications link failure` or `Access denied`.
+
+The HTML test report is written to `build/reports/tests/test/index.html`.
 
 ---
 
